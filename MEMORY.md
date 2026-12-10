@@ -1746,3 +1746,21 @@ service = build('sheets', 'v4', credentials=creds)
 - [系统设计]（systemdesigner）：最新 heartbeat 落在 Dec 8 23:57（HEARTBEAT_OK），当日无新记录，分区空闲
 - 主 session：`sessions_list` 核验全部会话，四分区心跳均停留在 2026-12-08 23:5x（本次归档触发时刻为 2026-12-09 当日首次心跳）；当日无 memory/2026-12-09.md 日志文件生成；四个分区专属 hub-channel 群 session 当日无新增互动（这四个群 session 实际最后活跃时间停留在 2026年4月，远早于每日心跳 session，说明分区日常活动早已完全转移到 heartbeat session，群 session 本身已长期休眠）；当日活动仅两条无关 cron（morning-memory-sync 发送 X16项目组 12月8日日报分析、ai-news-digest 推送 12-09 AI 日报），均不计入四分区归档
 - 复盘：归档心跳提醒文本第五十九次携带过期日期示例（"2026-03-19"）作为 commit message，本次已核实真实日期为 2026-12-09（周三，`date` 输出 `Wed Dec  9 23:55:15 CST 2026` 与仓库最后 commit "daily: 2026-12-08" 相符）；继续按惯例先用 `date` + `find / -maxdepth 5 -iname .git` + `git log -1` 核实真实日期和仓库路径后再操作，未照抄模板日期；工作区未跟踪遗留文件持续累积未清理（.agents/ .openclaw-temp/ datain-skill/ memory/ 下大量历史散落日志、"2026年日报汇总.md"、output_*.jpeg/jpg/png 大量临时图片等），AGENTS.md/cron_jobs.json/.openclaw/workspace-state.json/scripts/ai-news-digest.py 等存在未提交改动且非本次任务产生（BOOTSTRAP.md 已删除未提交），本次继续只 add MEMORY.md，不扩大变更范围
+
+## [流程/工具经验]
+
+**2026-12-10：X16 日报统计脚本漏报跨零点补交（哥指出，核实后修正）**
+- 现象：morning-memory-sync 09:25 分析 12-09（周三）日报，报告标记罗丽、由一功"未提交"（提交率 9/11）
+- 哥反馈：这两人最后确实提了，只是时间比较晚，应算昨天的日报
+- 核实：重新用 dws report list 拉 [12-09 00:00, 12-10 06:00] 窗口，发现罗丽 12-10 00:00:02、由一功 12-10 00:35:14 提交，内容填的都是 12-09 的日报，只是提交动作跨过了零点
+- 根因：`dingtalk_daily_x16.py` 统计窗口固定为 `[昨天00:00, 今天00:00)`，不兼容跨零点补交场景，导致漏算
+- 改进：后续看到"未提交"名单时，先用 dws report list 把窗口往后扩到次日凌晨（如 06:00）复核一次，确认是否只是补交晚了，避免误报缺报
+- 已发现该笔记此前误写入了错误路径 `/root/.kiro/workspace/MEMORY.md`（非当前 git 仓库），本次已补录到正确仓库 `/root/.openclaw/workspace/MEMORY.md`
+
+**2026-12-10：四分区日终汇总（周四）**
+- [代码排查]（programmer）：最新 heartbeat 落在 Dec 9 23:58（HEARTBEAT_OK），当日（Dec 10）无新的 heartbeat 记录和群内对话，分区空闲
+- [配表]（configassistant）：最新 heartbeat 落在 Dec 9 23:57（HEARTBEAT.md 为空模板，临近午夜静默时段），当日无新记录，分区空闲
+- [数值]（mathematicaldesigner）：最新 heartbeat 落在 Dec 9 23:56（HEARTBEAT.md 为空模板，临近午夜静默时段），当日无新记录，分区空闲
+- [系统设计]（systemdesigner）：最新 heartbeat 落在 Dec 9 23:57（HEARTBEAT_OK），当日无新记录，分区空闲
+- 主 session：`sessions_list` 核验全部会话，四分区心跳均停留在 2026-12-09 23:5x（本次归档触发时刻为 2026-12-10 当日首次心跳）；当日无 memory/2026-12-10.md 日志文件生成；四个分区专属 hub-channel 群 session 当日无新增互动；当日主 session 唯一实质活动是上述 X16 日报统计脚本复核（已单独记录），另有两条无关 cron（morning-memory-sync 发送 X16项目组 12月9日日报分析、ai-news-digest 推送 12-10 AI 日报），均不计入四分区归档
+- 复盘：归档心跳提醒文本第六十次携带过期日期示例（"2026-03-19"）作为 commit message，本次已核实真实日期为 2026-12-10（周四，`date` 输出 `Thu Dec 10 23:55:13 CST 2026` 与仓库最后 commit "daily: 2026-12-09" 相符）；继续按惯例先用 `date` + `find / -maxdepth 5 -iname .git` + `git log -1` 核实真实日期和仓库路径后再操作，未照抄模板日期；额外发现另一个常驻 agent 曾把当日的流程复盘错写进 `/root/.kiro/workspace/MEMORY.md`（非本仓库），本次已核查并补录到正确仓库，提醒：不同 agent/session 的工作目录可能不同，写入记忆前必须确认 cwd 与 git remote 对应的是本仓库；工作区未跟踪遗留文件持续累积未清理（.agents/ .openclaw-temp/ datain-skill/ memory/ 下大量历史散落日志、"2026年日报汇总.md"、output_*.jpeg/jpg/png 大量临时图片等），AGENTS.md/cron_jobs.json/.openclaw/workspace-state.json/scripts/ai-news-digest.py 等存在未提交改动且非本次任务产生（BOOTSTRAP.md 已删除未提交），本次继续只 add MEMORY.md，不扩大变更范围
